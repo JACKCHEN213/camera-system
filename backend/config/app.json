@@ -1,0 +1,16 @@
+{
+  "app_name": "Intelligent Video Surveillance Platform",
+  "environment": "development",
+  "auth_secret": "dev-secret-change-before-production",
+  "auth_token_ttl_minutes": 480,
+  "database_url": "mysql+aiomysql://surv:surv@127.0.0.1:3306/surveillance",
+  "cors_origins": ["*"],
+  "storage_root": "backend/storage",
+  "snapshot_dir": "backend/storage/snapshots",
+  "recording_dir": "backend/storage/recordings",
+  "recording_mode": "motion",
+  "retention_days": 30,
+  "archive_after_days": 7,
+  "enabled_plugins": ["motion_detection", "rtsp_gateway", "browser_push"]
+}
+

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>智能视频监控平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/assets/css/styles.css?v=20260522-login-split" rel="stylesheet">
+  </head>
+  <body class="app-page">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">IV</span>
+          <div>
+            <strong>智能监控</strong>
+            <small>Video Ops</small>
+          </div>
+        </div>
+        <nav class="nav flex-column" id="mainNav">
+          <button class="nav-link active" data-view="monitor"><i data-lucide="monitor-play"></i><span>视频监控</span></button>
+          <button class="nav-link" data-view="devices"><i data-lucide="cctv"></i><span>设备管理</span></button>
+          <button class="nav-link" data-view="playback"><i data-lucide="history"></i><span>历史回放</span></button>
+          <button class="nav-link" data-view="users"><i data-lucide="users"></i><span>用户权限</span></button>
+          <button class="nav-link" data-view="alarms"><i data-lucide="bell-ring"></i><span>报警日志</span></button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <button class="btn icon-btn d-lg-none" id="sidebarToggle" aria-label="菜单"><i data-lucide="menu"></i></button>
+          <div>
+            <h1 id="viewTitle">视频监控</h1>
+            <p id="viewSubtitle">多路视频、云台控制、截图、语音对讲与历史入口</p>
+          </div>
+          <div class="top-actions">
+            <span class="status-pill"><i data-lucide="activity"></i><span id="healthText">连接中</span></span>
+            <button class="btn btn-outline-secondary btn-sm" id="logoutBtn"><i data-lucide="log-out"></i><span>退出</span></button>
+          </div>
+        </header>
+
+        <section id="monitorView" class="view active-view">
+          <div class="monitor-toolbar">
+            <div class="segmented" id="layoutButtons" aria-label="画面布局">
+              <button class="active" data-layout="1">1</button>
+              <button data-layout="2">2</button>
+              <button data-layout="4">4</button>
+              <button data-layout="6">6</button>
+              <button data-layout="9">9</button>
+            </div>
+            <div class="toolbar-spacer"></div>
+            <button class="btn icon-btn" id="prevPage" title="上一组"><i data-lucide="chevron-left"></i></button>
+            <button class="btn icon-btn" id="nextPage" title="下一组"><i data-lucide="chevron-right"></i></button>
+            <button class="btn btn-primary btn-sm" id="refreshStreams"><i data-lucide="refresh-cw"></i><span>刷新</span></button>
+          </div>
+          <div class="monitor-layout">
+            <div class="video-grid grid-4" id="videoGrid"></div>
+            <aside class="control-panel">
+              <div class="panel-section">
+                <div class="section-title">云台</div>
+                <div class="ptz-pad">
+                  <button class="btn icon-btn" data-ptz="up" title="上"><i data-lucide="arrow-up"></i></button>
+                  <button class="btn icon-btn" data-ptz="left" title="左"><i data-lucide="arrow-left"></i></button>
+                  <button class="btn icon-btn" data-ptz="home" title="归位"><i data-lucide="circle-dot"></i></button>
+                  <button class="btn icon-btn" data-ptz="right" title="右"><i data-lucide="arrow-right"></i></button>
+                  <button class="btn icon-btn" data-ptz="down" title="下"><i data-lucide="arrow-down"></i></button>
+                </div>
+              </div>
+              <div class="panel-section">
+                <div class="section-title">缩放</div>
+                <input type="range" class="form-range" min="1" max="8" step="0.5" value="1" id="zoomRange">
+              </div>
+              <div class="panel-section">
+                <div class="section-title">清晰度</div>
+                <div class="segmented w-100" id="qualityButtons">
+                  <button data-quality="fluent">流畅</button>
+                  <button class="active" data-quality="standard">标清</button>
+                  <button data-quality="hd">高清</button>
+                </div>
+              </div>
+              <div class="panel-section action-grid">
+                <button class="btn btn-outline-secondary" id="snapshotBtn"><i data-lucide="camera"></i><span>截图</span></button>
+                <button class="btn btn-outline-secondary" id="talkBtn"><i data-lucide="mic"></i><span>对讲</span></button>
+                <button class="btn btn-outline-secondary" id="historyBtn"><i data-lucide="history"></i><span>回放</span></button>
+                <button class="btn btn-outline-secondary" id="markBtn"><i data-lucide="flag"></i><span>标记</span></button>
+              </div>
+              <div class="panel-section">
+                <div class="section-title">设备源</div>
+                <div class="device-strip" id="deviceStrip"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="devicesView" class="view">
+          <div class="section-header">
+            <div>
+              <h2>设备管理</h2>
+              <p>RTSP、ONVIF、HTTP 流与设备元数据</p>
+            </div>
+            <button class="btn btn-primary" id="openDeviceModal"><i data-lucide="plus"></i><span>添加设备</span></button>
+          </div>
+          <div class="table-wrap">
+            <table class="table align-middle">
+              <thead>
+                <tr><th>名称</th><th>位置</th><th>协议</th><th>状态</th><th>地址</th><th class="text-end">操作</th></tr>
+              </thead>
+              <tbody id="deviceTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="playbackView" class="view">
+          <div class="section-header">
+            <div>
+              <h2>历史回放</h2>
+              <p>按天、周、月、年筛选视频片段</p>
+            </div>
+            <div class="filter-row">
+              <select class="form-select" id="playbackBucket">
+                <option value="day">按天</option>
+                <option value="week">按周</option>
+                <option value="month">按月</option>
+                <option value="year">按年</option>
+              </select>
+              <button class="btn btn-primary" id="loadPlayback"><i data-lucide="search"></i><span>查询</span></button>
+            </div>
+          </div>
+          <div class="playback-grid">
+            <div class="player-shell">
+              <canvas id="playbackCanvas" width="960" height="540"></canvas>
+              <div class="player-controls">
+                <button class="btn icon-btn" id="playPause"><i data-lucide="play"></i></button>
+                <input type="range" class="form-range" min="0" max="100" value="22" id="timeline">
+                <button class="btn icon-btn" id="slowBtn"><i data-lucide="rewind"></i></button>
+                <button class="btn icon-btn" id="fastBtn"><i data-lucide="fast-forward"></i></button>
+              </div>
+            </div>
+            <div class="clip-list" id="clipList"></div>
+          </div>
+        </section>
+
+        <section id="usersView" class="view">
+          <div class="section-header">
+            <div>
+              <h2>用户与权限</h2>
+              <p>RBAC、设备分享与操作权限</p>
+            </div>
+            <button class="btn btn-primary" id="openUserModal"><i data-lucide="user-plus"></i><span>新增用户</span></button>
+          </div>
+          <div class="user-grid" id="userGrid"></div>
+        </section>
+
+        <section id="alarmsView" class="view">
+          <div class="section-header">
+            <div>
+              <h2>报警日志</h2>
+              <p>移动检测、异常行为与关键操作记录</p>
+            </div>
+            <button class="btn btn-outline-secondary" id="loadLogs"><i data-lucide="list-filter"></i><span>操作日志</span></button>
+          </div>
+          <div class="alarm-grid" id="alarmGrid"></div>
+          <div class="table-wrap mt-3">
+            <table class="table align-middle">
+              <thead><tr><th>操作者</th><th>动作</th><th>资源</th><th>详情</th><th>时间</th></tr></thead>
+              <tbody id="logTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal fade" id="deviceModal" tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form class="modal-content" id="deviceForm">
+          <div class="modal-header">
+            <h2 class="modal-title">设备配置</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">设备名称</label>
+                <input class="form-control" name="name" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">位置</label>
+                <input class="form-control" name="location" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">协议</label>
+                <select class="form-select" name="protocol">
+                  <option>RTSP</option>
+                  <option>ONVIF</option>
+                  <option>HTTP-FLV</option>
+                  <option>HLS</option>
+                </select>
+              </div>
+              <div class="col-md-8">
+                <label class="form-label">流地址</label>
+                <input class="form-control" name="stream_url" required placeholder="rtsp://user:pass@host:554/stream">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">用户名</label>
+                <input class="form-control" name="username">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">密码</label>
+                <input class="form-control" name="password" type="password">
+              </div>
+              <div class="col-12">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" name="enabled" type="checkbox" checked>
+                  <label class="form-check-label">启用设备</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">取消</button>
+            <button class="btn btn-primary" type="submit"><i data-lucide="save"></i><span>保存</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal fade" id="userModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="userForm">
+          <div class="modal-header">
+            <h2 class="modal-title">新增用户</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label">账号</label>
+            <input class="form-control" name="username" required>
+            <label class="form-label mt-3">显示名称</label>
+            <input class="form-control" name="display_name" required>
+            <label class="form-label mt-3">初始密码</label>
+            <input class="form-control" name="password" type="password" required minlength="8">
+            <label class="form-label mt-3">角色</label>
+            <select class="form-select" name="role">
+              <option value="viewer">viewer</option>
+              <option value="operator">operator</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">取消</button>
+            <button class="btn btn-primary" type="submit"><i data-lucide="save"></i><span>保存</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+      <div class="toast" id="appToast" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast-body"></div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/assets/js/app.js?v=20260522-login-split"></script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "slots": {
+    "video_ingest": [
+      {
+        "name": "rtsp_gateway",
+        "protocols": ["RTSP", "ONVIF"],
+        "entrypoint": "backend.app.services.video.VideoStreamService"
+      },
+      {
+        "name": "http_stream_gateway",
+        "protocols": ["HTTP-FLV", "HLS"],
+        "entrypoint": "backend.app.services.video.VideoStreamService"
+      }
+    ],
+    "analytics": [
+      {
+        "name": "motion_detection",
+        "entrypoint": "backend.app.services.video.MotionDetectionService",
+        "threshold": 0.025
+      }
+    ],
+    "notification": [
+      {
+        "name": "browser_push",
+        "channels": ["websocket", "native-push"]
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,21 @@
+{
+  "name": "IntelligentVideoSurveillance",
+  "appid": "__UNI__SURVEILLANCE",
+  "description": "智能视频监控移动端",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "app-plus": {
+    "permissions": {
+      "Camera": {
+        "description": "用于扫码添加设备和视频截图"
+      },
+      "Record": {
+        "description": "用于双向语音对讲"
+      },
+      "Push": {
+        "description": "用于接收报警通知"
+      }
+    }
+  }
+}
+
